@@ -1,5 +1,11 @@
 clear
 
+** Install these packages once by removing the "**":
+**ssc install estout
+**ssc install schemepack
+**ssc install reghdfe
+**ssc install ftools
+
 set scheme cblind1
 
 ********************************************************************************
@@ -10,23 +16,15 @@ set scheme cblind1
 
 * Set Project Folder Paths *****************************************************
 
-	local 		project 		"project_template"								// (NOTE) Only required for project owner	
-																				// (Required) // replace "X" with project folder name
-	
-	global 		data_dir 		"data\original_data\" 	 						// Path to source data
-	global 		work_dir 		"data\working_data\" 							// Path to any produced data files within project
-	global 		table_dir 		"project\tables\" 								// Path to tables produced for project
-	global 		figure_dir		"project\figures\"                              // Path to any graphs or images produced for project
+	global 		data_dir 		"data/original_data"   	 						// Path to source data
+	global 		work_dir 		"data/working_data"   							// Path to any produced data files within project
+	global 		table_dir 		"project/tables"   								// Path to tables produced for project
+	global 		figure_dir		"project/figures"                                // Path to any graphs or images produced for project
 
 * Set Current Directory	******************************************************** 
 
-	if 		"`c(username)'" != "GRANTS" { 	  									// (NOTE) 	Only Required for external users.
-				cd "X"															// (Required) // Replace "X" with directory path to project folder. Make sure project has all three folders above.
-}	
-
-	if 		"`c(username)'" == "GRANTS" {
-				cd "C:\Users\name\Documents\GitHub\\`project'\"
-} 																				// Will set current directory to Grant's path if username is listed as "GRANTS"
+	cd "X"																	// (Required) // Replace "X" with the full path to your project folder (the one that holds main.tex).
+																				// Every other path in this do-file starts from that folder.
 
 * Set General Output Formats *************************************************** // Set of commands that will be applied to entire project. 
 	
@@ -106,7 +104,7 @@ set scheme cblind1
 	eststo 		clear
 	eststo: 	estpost sum 	$stat_vars 	
 	
-	esttab 		using 		"$table_dir\`label'", $stat_format $stat_cells `locals' 
+	esttab 		using 		"$table_dir/`label'", $stat_format $stat_cells `locals' 
 		
 	eststo clear		
 	
@@ -116,7 +114,7 @@ set scheme cblind1
 
 	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
-	local 		columns		"mtitles("\textbf{Treatment}" "\textbf{Control}" "\textbf{Difference}") " 		
+	local 		columns		"mtitles("\textbf{Control}" "\textbf{Treatment}" "\textbf{Difference}") " 		
 //                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
 // 																				Remove all string except for "" if not used. 
 	local  		groups 		"refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)" 
@@ -129,11 +127,11 @@ set scheme cblind1
 
 	
 	eststo 		clear
-	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 0         
-	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 1	
+	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 0    // First column: group coded as 0 (e.g. control)
+	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 1    // Second column: group coded as 1 (e.g. treatment)
 	eststo: 	estpost ttest 	$stat_vars 		, by($stat_sample ) unequal 
 	
-	esttab 		using 		"$table_dir\`label'", $stars $balance_format $balance_cells `locals' 
+	esttab 		using 		"$table_dir/`label'", $stars $balance_format $balance_cells `locals' 
 	eststo 		clear 
 	
 * Regression Table Template ****************************************************  // Set to default format, with options to customize.
@@ -170,7 +168,7 @@ set scheme cblind1
 	eststo: 	reg 	dependent_var 	independent_var	control_var1			, $regression // example format of regression. 
 	estadd		local 	FE		"NO"                                            // Manually adding a scalar 
 
-	esttab 		using  		"$table_dir\`label'", $reg_format $reg_decimal `locals' 
+	esttab 		using  		"$table_dir/`label'", $reg_format $reg_decimal `locals' 
 	eststo clear
 	
 	
@@ -188,7 +186,7 @@ set scheme cblind1
 				(lfitci 	 (Y-Var1) 	(X-Var)  	if (Condition)  ,	lcol(edkblue) lwidth(medthick)) ///
 				,  $graph_twoway `locals'
 			
-	graph 		export 		"$figure_dir\`label'"		, 	$graph_export 
+	graph 		export 		"$figure_dir/`label'"		, 	$graph_export 
 
 * Bar Graph Template  **********************************************************	
 
@@ -202,7 +200,7 @@ set scheme cblind1
 				bar(1, color("103 71 54")) bar(2, color("235 188 78")) bar(3,color("187 0 0")) /// 
 				$graph_hist `locals'
 				
-	graph 		export 		"$figure_dir\`label'"		, 	$graph_export 
+	graph 		export 		"$figure_dir/`label'"		, 	$graph_export 
 	
 */	
 ********************************************************************************
@@ -230,9 +228,9 @@ set scheme cblind1
 
 	local 		label 		"table_balance" 									// (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-	local 		title		"title("Foreign vs. Domestic"\label{`label'})"	    // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Domestic vs. Foreign"\label{`label'})"	    // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
-	local 		columns		"mtitles("\textbf{Foreign}" "\textbf{Domestic}" "\textbf{Difference}") " 		
+	local 		columns		"mtitles("\textbf{Domestic}" "\textbf{Foreign}" "\textbf{Difference}") " 		
 //                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
 // 																				Remove all string except for "" if not used. 
 	local  		groups 		" " 
@@ -245,11 +243,11 @@ set scheme cblind1
 
 	
 	eststo 		clear
-	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 0         
-	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 1	
+	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 0    // First column: group coded as 0 (e.g. control)
+	eststo: 	estpost sum 	$stat_vars 		if $stat_sample == 1    // Second column: group coded as 1 (e.g. treatment)
 	eststo: 	estpost ttest 	$stat_vars 		, by($stat_sample ) unequal 
 	
-	esttab 		using 		"$table_dir\`label'", $stars $balance_format $balance_cells `locals' 
+	esttab 		using 		"$table_dir/`label'", $stars $balance_format $balance_cells `locals' 
 	eststo 		clear 	
 
 	
@@ -295,27 +293,27 @@ set scheme cblind1
 	eststo:		reg 	price mpg foreign headroom trunk weight length, $regression
 	eststo: 	reghdfe	price mpg foreign headroom trunk weight length, $regression absorb(brand)
 	
-	esttab		using		"$table_dir\reg_prices_1"	, replace tex title(Car Prices: No Format)
+	esttab		using		"$table_dir/reg_prices_1"	, replace tex title(Car Prices: No Format)
 	
-	esttab		using		"$table_dir\reg_prices_2"	, replace tex title(Car Prices: Simple Format) /// 
+	esttab		using		"$table_dir/reg_prices_2"	, replace tex title(Car Prices: Simple Format) /// 
 														  label star(* .10 ** .05 *** .01) b(2) se(2) r2
 														  
-	esttab		using		"$table_dir\reg_prices_3"	, replace tex title(Car Prices: Functionable Format) /// 
+	esttab		using		"$table_dir/reg_prices_3"	, replace tex title(Car Prices: Functionable Format) /// 
 														  label star(* .10 ** .05 *** .01) b(2) se(2) r2 /// 
 														  mtitles("Model (1)" "Model (2)" "Model (3)") collabels("price") coeflabels( _cons "Constant" ) ///
 														  refcat( foreign "Controls", nolabel) substitute(Standard "Clustered standard") nogaps nonum
 														  
-	esttab		using		"$table_dir\reg_prices_4"	, replace booktabs title(Car Prices: Booktabs Format) /// 
+	esttab		using		"$table_dir/reg_prices_4"	, replace booktabs title(Car Prices: Booktabs Format) /// 
 														  label star(* .10 ** .05 *** .01) b(2) se(2) r2 /// 
 														  mtitles("Model (1)" "Model (2)" "Model (3)") collabels("price") coeflabels( _cons "Constant" ) ///
 														  refcat( foreign "Controls", nolabel) substitute(Standard "Clustered standard") nogaps nonum
 														  
-	esttab		using		"$table_dir\reg_prices_5"	, replace booktabs title(Car Prices: Complete Format\label{reg_prices_5}) /// 
+	esttab		using		"$table_dir/reg_prices_5"	, replace booktabs title(Car Prices: Complete Format\label{reg_prices_5}) /// 
 														  label star(* .10 ** .05 *** .01) b(2) se(2) r2 /// 
 														  mtitles("\textbf{Model (1)}" "\textbf{Model (2)}" "\textbf{Model (3)}" ) collabels("price") /// 
 														  coeflabels( _cons "Constant" ) refcat( foreign "\textbf{Controls}", nolabel) substitute(Standard "`SE' standard" {l} {c}) nogaps nonum
 														  
-	esttab 		using  		"$table_dir\`label'", $stars $reg_format $reg_decimal `locals' 
+	esttab 		using  		"$table_dir/`label'", $stars $reg_format $reg_decimal `locals' 
 	eststo clear
 	
 	
@@ -330,7 +328,7 @@ set scheme cblind1
 	
 	graph 		bar 		price,       over(rep78) over(foreign)  $graph_hist `locals'
 				
-	graph 		export 		"$figure_dir\`label'.png"		, 	$graph_export 
+	graph 		export 		"$figure_dir/`label'.png"		, 	$graph_export 
 
 * Twoway Graph *****************************************************************
 
@@ -349,5 +347,5 @@ set scheme cblind1
 				(lfitci   price 	mpg  	if foreign == 1 , 		 fcolor(%50) )    ///
 				,  $graph_twoway `locals'
 			
-	graph 		export 		"$figure_dir\`label'.png"		, 	$graph_export 	
+	graph 		export 		"$figure_dir/`label'.png"		, 	$graph_export 	
 	

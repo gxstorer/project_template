@@ -1,0 +1,34 @@
+# Mac and Windows system files
+.DS_Store
+Thumbs.db
+
+# Temporary files from Stata, Office, and R
+*.stswp
+~$*
+*.smcl
+*.log
+.Rhistory
+.RData
+
+# Temporary files from LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+
+# Data is ignored so that private data is not uploaded by accident.
+# If your data is safe to share, delete everything below this line.
+data/original_data/*
+data/working_data/*
+!data/original_data/.gitkeep
+!data/working_data/.gitkeep
