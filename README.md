@@ -63,3 +63,12 @@ If your data is safe to share, delete the data section at the bottom of the `.gi
 ## Connect it to Overleaf
 
 My [guide with screenshots](https://github.com/gxstorer/research-tutorials/blob/main/05-git-and-overleaf/connect-overleaf-to-github.md) shows how to sync the paper with GitHub.
+
+## License
+
+You can use, change, and share this template, as long as you credit me.
+
+- **Code** (the Stata `.do` files and LaTeX `.tex` files) is under the [MIT License](LICENSE).
+- **Everything else I made** (this README and the example graphs) is under [CC BY 4.0](LICENSE-CC-BY-4.0).
+
+These licenses are for my template, not for your paper. **Use this template** copies both license files into your new project, so move them into a folder called `template-license`. Then nobody will think that your paper or your data is under the same terms. You can choose a license for your own work when you're ready to share it.
