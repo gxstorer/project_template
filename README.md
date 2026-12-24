@@ -4,7 +4,7 @@ A blank research project with the folders, do-files, and paper already set up. S
 
 I made this because formatting tables by hand, and then doing it again every time a result changed, took more time than it should.
 
-New to Stata, LaTeX, or GitHub? Start with my [research tutorials](https://github.com/gxstorer/research-tutorials), and come back when you're ready to start a paper.
+New to Stata, LaTeX, or GitHub? Start with my [research tutorials](https://github.com/gxstorer/research_tutorials), and come back when you're ready to start a paper.
 
 ## Start a project
 
@@ -62,7 +62,7 @@ If your data is safe to share, delete the data section at the bottom of the `.gi
 
 ## Connect it to Overleaf
 
-My [guide with screenshots](https://github.com/gxstorer/research-tutorials/blob/main/05-git-and-overleaf/connect-overleaf-to-github.md) shows how to sync the paper with GitHub.
+My [guide with screenshots](https://github.com/gxstorer/research_tutorials/blob/main/05-git-and-overleaf/connect-overleaf-to-github.md) shows how to sync the paper with GitHub.
 
 ## License
 
