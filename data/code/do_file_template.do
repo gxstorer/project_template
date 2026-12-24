@@ -1,28 +1,28 @@
-clear
+********************************************************************************
+****                                                                        ****
+****                              Analysis Template                         ****
+****                                                                        ****
+********************************************************************************
 
-** Install these packages once by removing the "**":
-**ssc install estout
-**ssc install schemepack
+* The blank version of 02_analysis.do. When you're ready to use it for your own project, 
+* copy it over 02_analysis.do, and 00_master.do will run it.
+
+version 15
+
+* This file needs the folder paths from 00_master.do
+if "$table_dir" == "" {
+	display as error "Run 00_master.do first. After that, you can run this file on its own until you close Stata."
+	exit 198
+}
 
 set scheme cblind1
+
 ********************************************************************************
 ****                                                                        ****
 ****                         Set Macros                                     ****
 ****                                                                        ****
 ********************************************************************************
 
-* Set Project Folder Paths *****************************************************
-
-    global      data_dir        "data/original_data"                             // Path to source data
-    global 	    work_dir        "data/working_data"                              // Path to any produced data files within project
-    global 	    table_dir       "project/tables"                                 // Path to tables produced for project
-    global 	    figure_dir      "project/figures"                                // Path to any graphs or images produced for project
-
-* Set Current Directory	******************************************************** 
-
-	cd "X"																	// (Required) // Replace "X" with the full path to your project folder (the one that holds main.tex).
-																				// Every other path in this do-file starts from that folder.
-	
 * Set General Output Formats *************************************************** // Set of commands that will be applied to entire project. 
 	
     global      text            "\small"                                        // (Optional) Setting the text size of tables. Needs to be included into 
@@ -36,19 +36,19 @@ set scheme cblind1
     global      stat_sample                                                     // (Manual) // Enter variable of sample population that you want to compare.
 
     global      stat_format     "replace booktabs label compress"               // (Optional) For summary statistic tables.
-//                                                                                             "replace"/"ammend" = overwrite file, 
-//                                                                                             "label" = use of var labels instad of var names,  
+//                                                                                             "replace"/"append" = overwrite the file, or add to the end of it, 
+//                                                                                             "label" = use of var labels instead of var names,  
 //                                                                                             "compress" = table width, 
 //                                                                                             "nogaps"/"gaps" = table height, 
 //                                                                                             "booktabs" = Overleaf LaTeX table format.	
     global      stat_cells      "nogaps collabels(none) cells(mean(fmt(%7.1f)))" 
-//                                                                              // (Optional)  Default format is 7 digit max, with 2 decimal points. 
-//                                                                                              To change decimal point, change the "2" value to desired decimal point number.
+//                                                                              // (Optional)  Default format is 7 digit max, with 1 decimal point. 
+//                                                                                              To change decimal point, change the "1" value to desired decimal point number.
 //                                                                                              Collabels removes the statistic label from each column.		
 	
     global      balance_format 	"replace booktabs label compress nogaps"        // (Optional) For balance testing tables.   
-//                                                                                          	"replace"/"ammend" = overwrite file, 
-//                                                                                              "label" = use of var labels instad of var names,  
+//                                                                                          	"replace"/"append" = overwrite the file, or add to the end of it, 
+//                                                                                              "label" = use of var labels instead of var names,  
 //                                                                                              "compress" = table width, 
 //                                                                                              "nogaps"/"gaps" = table height, 
 //                                                                                              "booktabs" = Overleaf LaTeX table format.		
@@ -86,7 +86,7 @@ set scheme cblind1
 * Summary Statistics Template **************************************************
     local       label       "table_summary"                                     // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 	
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                                               \label = adding LaTeX command to create a reference label.	
     local       columns     "mtitles("Name1" "Name2" )"                         // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
 	
@@ -109,7 +109,7 @@ set scheme cblind1
 
     local       label       "table_balance"                                     // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                                               \label = adding LaTeX command to create a reference label.
     local       columns     "mtitles("\textbf{Control}" "\textbf{Treatment}" "\textbf{Difference}") " 		
 //                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
@@ -135,7 +135,7 @@ set scheme cblind1
 
     local       label       "reg_"                                              // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                                               \label = adding LaTeX command to create a reference label.
     local       columns     "mtitles("\textbf{Name1}" "\textbf{Name2}" ) " 	
                                                                                 // (Manual) // Used to label models.
@@ -205,9 +205,12 @@ set scheme cblind1
 
 ********************************************************************************
 ****                                                                        ****
-****                              Data Cleaning                             ****
+****                              Clean Data                                ****
 ****                                                                        ****
 ********************************************************************************
+
+	** Open your clean data by removing the "**" and replacing "X" with the file name:
+	**use "$work_dir/X.dta", clear			// (Required) // Made by 01_clean.do
 
 ********************************************************************************
 ****                                                                        ****
@@ -220,6 +223,3 @@ set scheme cblind1
 ****                              Estimations                               ****
 ****                                                                        ****
 ********************************************************************************
-	
-
-

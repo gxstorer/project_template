@@ -1,10 +1,19 @@
-clear
+********************************************************************************
+****                                                                        ****
+****                              Analysis                                  ****
+****                                                                        ****
+********************************************************************************
 
-** Install these packages once by removing the "**":
-**ssc install estout
-**ssc install schemepack
-**ssc install reghdfe
-**ssc install ftools
+* Makes every table and graph in the paper from the clean data.
+* This is a finished example. The blank version for your own project is do_file_template.do.
+
+version 15
+
+* This file needs the folder paths from 00_master.do
+if "$table_dir" == "" {
+	display as error "Run 00_master.do first. After that, you can run this file on its own until you close Stata."
+	exit 198
+}
 
 set scheme cblind1
 
@@ -13,18 +22,6 @@ set scheme cblind1
 ****                         Set Macros                                     ****
 ****                                                                        ****
 ********************************************************************************
-
-* Set Project Folder Paths *****************************************************
-
-	global 		data_dir 		"data/original_data"   	 						// Path to source data
-	global 		work_dir 		"data/working_data"   							// Path to any produced data files within project
-	global 		table_dir 		"project/tables"   								// Path to tables produced for project
-	global 		figure_dir		"project/figures"                                // Path to any graphs or images produced for project
-
-* Set Current Directory	******************************************************** 
-
-	cd "X"																	// (Required) // Replace "X" with the full path to your project folder (the one that holds main.tex).
-																				// Every other path in this do-file starts from that folder.
 
 * Set General Output Formats *************************************************** // Set of commands that will be applied to entire project. 
 	
@@ -39,18 +36,18 @@ set scheme cblind1
 	global 		stat_sample		"foreign" 								        // (Manual) // Enter variable of sample population that you want to compare.
 
     global 		stat_format 	"replace booktabs label compress"				// (Optional) For summary statistic tables.
-//                                                                                          	"replace"/"ammend" = overwrite file, 
-//                                                                                           	"label" = use of var labels instad of var names,  
+//                                                                                          	"replace"/"append" = overwrite the file, or add to the end of it, 
+//                                                                                           	"label" = use of var labels instead of var names,  
 // 																							    "compress" = table width, 
 //                                                                                              "nogaps"/"gaps" = table height, 
 //                                                                                              "booktabs" = Overleaf LaTeX table format.	
-	global 		stat_cells		"nogaps collabels(none) cells(mean(fmt(%7.1f)))" // (Optional)  Default format is 7 digit max, with 2 decimal points. 
-//                                                                              To change decimal point, change the "2" value to desired decimal point number.
+	global 		stat_cells		"nogaps collabels(none) cells(mean(fmt(%7.1f)))" // (Optional)  Default format is 7 digit max, with 1 decimal point. 
+//                                                                              To change decimal point, change the "1" value to desired decimal point number.
 // 																				Collabels removes the statistic label from each column.		
 	
 	global 		balance_format 	"replace booktabs label compress nogaps"		// (Optional) For balance testing tables.   
-//                                                                                          	"replace"/"ammend" = overwrite file, 
-//                                                                                              "label" = use of var labels instad of var names,  
+//                                                                                          	"replace"/"append" = overwrite the file, or add to the end of it, 
+//                                                                                              "label" = use of var labels instead of var names,  
 // 																							    "compress" = table width, 
 //                                                                                              "nogaps"/"gaps" = table height, 
 //                                                                                              "booktabs" = Overleaf LaTeX table format.		
@@ -89,7 +86,7 @@ set scheme cblind1
 * Summary Statistics Template **************************************************
 	local 		label 		"table_summary"                                     // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 	
-	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.	
 	local 		columns		"mtitles("Name1" "Name2" )" 		   				 // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
 	
@@ -112,7 +109,7 @@ set scheme cblind1
 
 	local 		label 		"table_balance" 									// (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
 	local 		columns		"mtitles("\textbf{Control}" "\textbf{Treatment}" "\textbf{Difference}") " 		
 //                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
@@ -138,7 +135,7 @@ set scheme cblind1
 
 	local 		label 		"reg_" 									            // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Line1" "Line2"\label{`label'})"	            // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
 	local 		columns		"mtitles("\textbf{Name1}" "\textbf{Name2}" ) " 	    // (Manual) // Used to label models.
 //                                                                              Customize table columns by order L-R : "Name1" "Name2" ...
@@ -186,7 +183,7 @@ set scheme cblind1
 				(lfitci 	 (Y-Var1) 	(X-Var)  	if (Condition)  ,	lcol(edkblue) lwidth(medthick)) ///
 				,  $graph_twoway `locals'
 			
-	graph 		export 		"$figure_dir/`label'"		, 	$graph_export 
+	graph 		export 		"$figure_dir/`label'.png"		, 	$graph_export 
 
 * Bar Graph Template  **********************************************************	
 
@@ -200,23 +197,17 @@ set scheme cblind1
 				bar(1, color("103 71 54")) bar(2, color("235 188 78")) bar(3,color("187 0 0")) /// 
 				$graph_hist `locals'
 				
-	graph 		export 		"$figure_dir/`label'"		, 	$graph_export 
+	graph 		export 		"$figure_dir/`label'.png"		, 	$graph_export 
 	
 */	
 ********************************************************************************
 ****                                                                        ****
-****                              Data Cleaning                             ****
+****                              Clean Data                                ****
 ****                                                                        ****
 ********************************************************************************
 
 
-	sysuse 		auto, 		clear
-	
-	split 		make, 		gen(make_)
-	encode 		make_1, 	gen(brand)
-	replace 	make_2 	= 	make_2 + make_3
-	drop 		make_3
-	encode 		make_2, 	gen(model)
+	use "$work_dir/cars_clean.dta", clear			// Made by 01_clean.do
 
 
 ********************************************************************************
@@ -228,7 +219,7 @@ set scheme cblind1
 
 	local 		label 		"table_balance" 									// (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-	local 		title		"title("Domestic vs. Foreign"\label{`label'})"	    // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Domestic vs. Foreign"\label{`label'})"	    // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
 	local 		columns		"mtitles("\textbf{Domestic}" "\textbf{Foreign}" "\textbf{Difference}") " 		
 //                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
@@ -261,7 +252,7 @@ set scheme cblind1
 
 	local 		label 		"reg_prices" 									    // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-	local 		title		"title("Car Prices"\label{`label'})"	            // (Manual) // For mutliple lines, use "Line1" "Line2" for multiple line.
+	local 		title		"title("Car Prices"\label{`label'})"	            // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
 //                                                                              // \label = adding LaTeX command to create a reference label.
 	local 		columns		"mtitles("\textbf{Model (1)}" "\textbf{Model (2)}" "\textbf{Model (3)}" ) " 	    // (Manual) // Used to label models.
 //                                                                              Customize table columns by order L-R : "Name1" "Name2" ...
@@ -282,16 +273,22 @@ set scheme cblind1
 //																				(NOTE) could potentially affect other elements, since any 
 // 																				left-aligned cells will be centered.
    
-    local 		scalar 		" " 							                    // If you want to add additional footer content,
+	local 		scalar		"scalars("brand_fe Brand effects")" 							                    // If you want to add additional footer content,
 // 																				enter scalar name/e(name), followed by what you want to label this scalar.
 	
 	local 		locals 		"`title' `columns' `cells' `coef' `groups' `footer' `scalar' " // Compiles all locals together. 
 	
 	eststo clear
 	
-	eststo: 	reg 	price mpg, $regression			
-	eststo:		reg 	price mpg foreign headroom trunk weight length, $regression
-	eststo: 	reghdfe	price mpg foreign headroom trunk weight length, $regression absorb(brand)
+	eststo: 	reg 	price mpg, $regression
+	estadd 		local 	brand_fe 	"No"
+	eststo: 	reg 	price mpg foreign headroom trunk weight length, $regression
+	estadd 		local 	brand_fe 	"No"
+	
+	* Model 3 compares cars within the same brand. A brand is either domestic or foreign, so the brand effects already
+	* account for "foreign", and it's left out. reghdfe also drops any brand that has only one car, so there are fewer observations.
+	eststo: 	reghdfe price mpg headroom trunk weight length, $regression absorb(brand)
+	estadd 		local 	brand_fe 	"Yes"
 	
 	esttab		using		"$table_dir/reg_prices_1"	, replace tex title(Car Prices: No Format)
 	
@@ -335,16 +332,16 @@ set scheme cblind1
 	local 		label 		"graph_twoway"
 	local 		legend	 	"legend(order(1 "Domestic" 2 "95% CI" 3 "Domestic fitted" 4 "Foreign" 5 "95% CI" 6 "Foreign fitted" ) span size(small) )" 	
 	                                                                            // (Manual) // Order (number) "name" (number) "name" ... 
-	local 		titles		"title("Price over MPG") " 						    // (Manual) // Axis titles. Remove if n/a. 
+	local 		titles		"title("Price over MPG") ytitle("Price")" 						    // (Manual) // Axis titles. Remove if n/a. 
 	local 		xline		" "		 	                                        // (Manual) // Placement on x-axis, followed by color and thickness.
 // 																								  Remove all string except for "" if not used.			
 	local 		locals 		"`legend' `titles' `xline'" 						// (Optional) Add any new locals to the command 
 
-	sort 		mpg
-	twoway 		(line     price 	mpg  	if foreign == 0 ,  		 lwidth(thick) ) ///
-	            (lfitci   price     mpg     if foreign == 0 ,  		 fcolor(%50) ) ///
-				(line 	  price 	mpg		if foreign == 1 , 	  	 lwidth(thick) ) ///
-				(lfitci   price 	mpg  	if foreign == 1 , 		 fcolor(%50) )    ///
+	sort 		mpg make			// Including "make" keeps cars with the same mileage in the same order every time
+	twoway 		(scatter     price 	mpg  	if foreign == 0 ,  		 msymbol(circle) mcolor(edkblue) ) ///
+	            (lfitci   price     mpg     if foreign == 0 ,  		 fcolor(%50) clcolor(edkblue) ) ///
+				(scatter 	  price 	mpg		if foreign == 1 , 	  	 msymbol(circle) mcolor("187 0 0") ) ///
+				(lfitci   price 	mpg  	if foreign == 1 , 		 fcolor(%50) clcolor("187 0 0") )    ///
 				,  $graph_twoway `locals'
 			
 	graph 		export 		"$figure_dir/`label'.png"		, 	$graph_export 	

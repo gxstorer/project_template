@@ -26,9 +26,37 @@ Thumbs.db
 *.synctex.gz
 *.toc
 
-# Data is ignored so that private data is not uploaded by accident.
-# If your data is safe to share, delete everything below this line.
+# Data is ignored everywhere in the project, so that private data is not uploaded by accident.
+# To share one file that is safe, add a line at the bottom with ! and its path, like the example below.
+*.csv
+*.tsv
+*.dta
+*.xls
+*.xlsx
+*.xlsm
+*.sav
+*.sas7bdat
+*.rds
+*.RData
+*.rda
+*.parquet
+*.feather
+*.sqlite
+*.db
+*.shp
+*.shx
+*.dbf
+*.geojson
+*.gpkg
+*.kml
+*.kmz
+*.zip
+
+# Everything in these two folders is ignored, no matter what kind of file it is.
 data/original_data/*
 data/working_data/*
 !data/original_data/.gitkeep
 !data/working_data/.gitkeep
+
+# Files that are safe to share
+!data/original_data/example_cars.csv
