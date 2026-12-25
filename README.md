@@ -34,6 +34,7 @@ Once the example works:
 3. Copy `do_file_template.do` over `02_analysis.do`, and fill in your own variables. Keep the example somewhere if you want to look back at it.
 4. Run `00_master.do` again. It recreates everything in order, from the original data to the tables in your paper.
 5. Delete `example_cars.csv`.
+6. Before you share the paper, go through my [checklist](https://github.com/gxstorer/research_tutorials/blob/main/checklist.md).
 
 If you add another do-file, add a line for it at the bottom of `00_master.do`.
 
