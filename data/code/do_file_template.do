@@ -4,15 +4,19 @@
 ****                                                                        ****
 ********************************************************************************
 
-* The blank version of 02_analysis.do. When you're ready to use it for your own project, 
+* What it does:   (Required) Write what this do-file makes.
+* Uses:           (Required) The data it opens, such as data/working_data/my_data.dta
+* Creates:        (Required) The tables and graphs it saves
+*
+* This is the blank version of 02_analysis.do. When you're ready to use it for your own project,
 * copy it over 02_analysis.do, and 00_master.do will run it.
 
 version 15
 
 * This file needs the folder paths from 00_master.do
 if "$table_dir" == "" {
-	display as error "Run 00_master.do first. After that, you can run this file on its own until you close Stata."
-	exit 198
+    display as error "Run 00_master.do first. After that, you can run this file on its own until you close Stata."
+    exit 198
 }
 
 set scheme cblind1
@@ -23,185 +27,183 @@ set scheme cblind1
 ****                                                                        ****
 ********************************************************************************
 
-* Set General Output Formats *************************************************** // Set of commands that will be applied to entire project. 
-	
-    global      text            "\small"                                        // (Optional) Setting the text size of tables. Needs to be included into 
-//                                                                               		the substitute() command in order to work. See locals for example.
-    global      stars           "star(* .10 ** .05 *** .01)"                    // (Optional) To change, order within goes: (symbol) (value) ...
+* Set General Output Formats ***************************************************
+* These apply to the whole project.
 
-* Set Summary Stats Formats ****************************************************	
+    * The text size only changes in tables that use it in substitute(), like the "text" locals below.
+    global      text            "\small"                                        // (Optional) Text size of tables.
+    global      stars           "star(* .10 ** .05 *** .01)"                    // (Optional) Symbol, then the p-value.
 
-    global      stat_vars       " "                                             // (Manual) // Variables used in summary statistics
-	
-    global      stat_sample                                                     // (Manual) // Enter variable of sample population that you want to compare.
+* Set Summary Stats Formats ****************************************************
 
-    global      stat_format     "replace booktabs label compress"               // (Optional) For summary statistic tables.
-//                                                                                             "replace"/"append" = overwrite the file, or add to the end of it, 
-//                                                                                             "label" = use of var labels instead of var names,  
-//                                                                                             "compress" = table width, 
-//                                                                                             "nogaps"/"gaps" = table height, 
-//                                                                                             "booktabs" = Overleaf LaTeX table format.	
-    global      stat_cells      "nogaps collabels(none) cells(mean(fmt(%7.1f)))" 
-//                                                                              // (Optional)  Default format is 7 digit max, with 1 decimal point. 
-//                                                                                              To change decimal point, change the "1" value to desired decimal point number.
-//                                                                                              Collabels removes the statistic label from each column.		
-	
-    global      balance_format 	"replace booktabs label compress nogaps"        // (Optional) For balance testing tables.   
-//                                                                                          	"replace"/"append" = overwrite the file, or add to the end of it, 
-//                                                                                              "label" = use of var labels instead of var names,  
-//                                                                                              "compress" = table width, 
-//                                                                                              "nogaps"/"gaps" = table height, 
-//                                                                                              "booktabs" = Overleaf LaTeX table format.		
-    global      balance_cells	"cells("mean(pattern(1 1 0) fmt(%7.2f) label(Mean)) sd(pattern(1 1 0) fmt(%7.2f) label(Std. Dev.)) b(star pattern(0 0 1) fmt(%7.2f) label(Mean)) t(pattern(0 0 1) par fmt(%7.2f) label(T-Stat))") "          
-//	                                                                           // (Optional) Table default will display mean & sd for the two samples that
-//                                                                                                are being compared, with the 3rd model being the difference between samples. 
-//                                                                                                pattern() determines if given stat is to be displayed in a particular model.
-//                                                                                                label()  manually labels each column.
-//                                                                                                 fmt()     formats cells to 2 decimal points.	
+    global      stat_vars       " "                                             // (Manual) Variables for the tables.
+
+    * The variable that splits your sample into two groups. They need to be coded as 0 and 1.
+    global      stat_sample                                                     // (Manual) The two groups to compare.
+
+    * What the table options mean:
+    *   replace     Writes over the file. Use append to add to the end of it instead.
+    *   booktabs    The LaTeX table style, for Overleaf.
+    *   label       Shows variable labels instead of variable names.
+    *   compress    Makes the table narrower.
+    *   nogaps      Removes the space between rows. Use gaps to add it.
+    *   nonum       Hides the column numbers.
+
+    global      stat_format     "replace booktabs label compress"               // (Optional) Summary statistics tables.
+    * (Optional) Shows the mean with 1 decimal. For 2 decimals, change %7.1f to %7.2f.
+    * collabels(none) hides the name of the statistic above each column.
+    global      stat_cells      "nogaps collabels(none) cells(mean(fmt(%7.1f)))"
+
+    global      balance_format  "replace booktabs label compress nogaps"        // (Optional) Balance tables.
+    * (Optional) Shows the mean and standard deviation of each group, and then the difference between them.
+    *   pattern()   Which columns show the number. 1 is yes, and 0 is no.
+    *   fmt()       How many decimals. %7.2f is 2 decimals.
+    *   label()     The name above the numbers.
+    global      balance_cells   "cells("mean(pattern(1 1 0) fmt(%7.2f) label(Mean)) sd(pattern(1 1 0) fmt(%7.2f) label(Std. Dev.)) b(star pattern(0 0 1) fmt(%7.2f) label(Mean)) t(pattern(0 0 1) par fmt(%7.2f) label(T-Stat))") "
 
 
 * Set Regression Formats *******************************************************
 
-    global      reg_format      "replace booktabs compress nogaps label"        // (Optional) For regression output tables. Same as previous format macros.
-		
-    global      reg_decimal 	"b(2) se(2)"                                    // (Optional) Typically, 2 decimal points is preferred.
+    global      reg_format      "replace booktabs compress nogaps label"        // (Optional) Regression tables.
+
+    global      reg_decimal     "b(2) se(2)"                                    // (Optional) How many decimals.
 
 * Set Graph Formats ************************************************************
 
-    global      graph_twoway    " "                                             // Graph format for twoway graphs.
-	
-    global      graph_hist      " "                                             // Graph format for histogram graphs.
-	
-    global      graph_export    " as(png)  name("Graph") replace "              // Exporting format for all graphs.
-	
-    global      regression      " "                                             // (Optional) If using a specific kind of Standard Error, or other after 
-//                                                                                              comma commands that will be repeated in all regressions, place here.
+    global      graph_twoway    " "                                             // (Optional) Twoway graphs.
+
+    global      graph_hist      " "                                             // (Optional) Histograms and bar graphs.
+
+    global      graph_export    " as(png)  name("Graph") replace "              // (Optional) File type for every graph.
+
+    * Options that go after the comma in every regression, such as the type of standard errors.
+    global      regression      " "                                             // (Optional) For every regression.
 
 ********************************************************************************
 ****                                                                        ****
 ****                              Local Macros                              ****
 ****                                                                        ****
 ********************************************************************************
+
+* What each setting does. The tables and graphs use the same names, so you only have to learn them once.
+*
+*   label       The name of the file. It's also the name you use in LaTeX, such as \ref{reg_prices}.
+*   title       The title of the table. For two lines, use "Line1" "Line2". \label{} lets LaTeX find the table.
+*   columns     The name above each column, from left to right. Use "" if you don't want names.
+*   cells       The name of the dependent variable, since "columns" replaces it.
+*   coef        New names for your variables. Write the variable, and then "New Name".
+*   groups      A heading above a group of variables. Write the first variable in the group, and then "Heading".
+*               nolabel leaves the rest of that row blank.
+*   text        Uses the text size that you set above.
+*   SE          The type of standard errors, such as "Clustered". It's added to the note under the table.
+*   footer      r2 adds the R-squared. substitute() adds the type of standard errors, and centers the note.
+*               (NOTE) It also centers any other cells that are aligned to the left.
+*   scalar      An extra row at the bottom. Write its name, and then its label. Fill it in with estadd.
+*   legend      The order and names in the legend. Write the number, and then "name".
+*   titles      The title of the graph and of each axis. Remove the ones you don't need.
+*   xline       A vertical line. Set where it goes, its color, and its thickness. Use "" if you don't want one.
+*   locals      Puts all of the settings together, so that the command stays short.
+
 /*
 * Summary Statistics Template **************************************************
-    local       label       "table_summary"                                     // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
-	
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
-//                                                                                               \label = adding LaTeX command to create a reference label.	
-    local       columns     "mtitles("Name1" "Name2" )"                         // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
-	
-    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)" 
-//                                                                            	// (Manual) // To add group names to set of variables in table.
-//                                                                                               Order process: (first var in group) "Group Name" ...
-//                                                                                               nolabel = To leave rest of row blank at group name rows. 
-    local       text        "substitute(centering "centering $text " )"	        // (Optional) Setting balance tables text size, using text size macro.
-	
-    local       locals      " `title' `columns' `groups' `text' "               // Compiles macros together.
+    local       label       "table_summary"                                     // (Manual) Name of the file.
+
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) Title of the table.
+    local       columns     "mtitles("Name1" "Name2" )"                         // (Manual) Name of each column.
+
+    * (Manual) Headings in the table.
+    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)"
+    local       text        "substitute(centering "centering $text " )"         // (Optional) Text size.
+
+    local       locals      " `title' `columns' `groups' `text' "               // Puts the settings together.
 
     eststo      clear
-    eststo:     estpost sum  $stat_vars 	
-	
-    esttab      using       "$table_dir/`label'", $stat_format $stat_cells `locals' 
-		
-    eststo clear		
-	
+    eststo:     estpost sum  $stat_vars
+
+    esttab      using       "$table_dir/`label'", $stat_format $stat_cells `locals'
+
+    eststo clear
+
 * Balance Testing Template *****************************************************
 
-    local       label       "table_balance"                                     // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
+    local       label       "table_balance"                                     // (Manual) Name of the file.
 
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
-//                                                                                               \label = adding LaTeX command to create a reference label.
-    local       columns     "mtitles("\textbf{Control}" "\textbf{Treatment}" "\textbf{Difference}") " 		
-//                                                                              // (Manual) // Customize table columns by order L-R : "Name1" "Name2" ...
-//                                                                                               Remove all string except for "" if not used. 
-    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)" 
-//                                                                            	// (Manual) // To add group names to set of variables in table.
-//                                                                                               Order process: (first var in group) "Group Name" ...
-//                                                                                               nolabel = used to leave rest of row blank at group name rows. 
-    local       text        "substitute(centering "centering $text " )"         // (Optional) Setting balance tables text size, using text size macro.
-	
-    local       locals      " `title' `columns' `groups' `text' "               // Compiles macros together.
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) Title of the table.
+    * (Manual) Name of each column.
+    local       columns     "mtitles("\textbf{Control}" "\textbf{Treatment}" "\textbf{Difference}") "
+    * (Manual) Headings in the table.
+    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)"
+    local       text        "substitute(centering "centering $text " )"         // (Optional) Text size.
 
-	
-    eststo 		clear
-    eststo: 	estpost     sum 	$stat_vars 		if $stat_sample == 0    // First column: group coded as 0 (e.g. control)
-    eststo: 	estpost     sum 	$stat_vars 		if $stat_sample == 1    // Second column: group coded as 1 (e.g. treatment)
-    eststo: 	estpost     ttest 	$stat_vars 		, by($stat_sample ) unequal 
-	
-    esttab 		using 		"$table_dir/`label'", $stars $balance_format $balance_cells `locals' 
-    eststo 		clear 
-	
-* Regression Table Template **************************************************** // Set to default format, with options to customize.
+    local       locals      " `title' `columns' `groups' `text' "               // Puts the settings together.
 
-    local       label       "reg_"                                              // (Manual) // Enter desired file name. Also used as ref label in LaTeX.
 
-    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) // For multiple lines, use "Line1" "Line2" for multiple line.
-//                                                                                               \label = adding LaTeX command to create a reference label.
-    local       columns     "mtitles("\textbf{Name1}" "\textbf{Name2}" ) " 	
-                                                                                // (Manual) // Used to label models.
-//                                                                                               Customize table columns by order L-R : "Name1" "Name2" ...
-//                                                                                               Remove all string except for "" if not used. 
-    local       cells       "collabels("dependent_var")"                        // (Manual) // When using `columns', this command allows you to label the 
-//                                                                                               dependent variable that the coefficients are being compared to. 
-    local       coef        "coeflabels( _cons "Constant" )"                    // (Optional) Customize coefficients: (var) "New Name" ...
-    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)" 
-//                                                                            	// (Manual) // To add group names to set of variables in table.
-//                                                                                               Order process: (first var in group) "Group Name" ...
-//                                                                                               nolabel = used to leave rest of row blank at group name rows. 
+    eststo      clear
+    eststo:     estpost     sum     $stat_vars      if $stat_sample == 0        // Column 1: the group coded as 0.
+    eststo:     estpost     sum     $stat_vars      if $stat_sample == 1        // Column 2: the group coded as 1.
+    eststo:     estpost     ttest   $stat_vars      , by($stat_sample ) unequal
 
-    local       SE          " "	                                                // (Optional) If using other kind of SE, enter term you want listed that 
-//                                                                                               precedes the word "Standard Errors."
-    local       footer      "r2 substitute(Standard "`SE' standard" {l} {c})"	
-                                                                                // (Optional) r2=include r2 in footer. 
-//                                                                                              substitute() enters what was in SE local, but also 
-//                                                                                              manually reformats footer to be centered.
-//                                                                                       (NOTE) could potentially affect other elements, since any 
-//                                                                                              left-aligned cells will be centered.
-   
-    local       scalar      "scalars("e_name label")"                           // (Optional) If you want to add additional footer content,
-//                                                                                              enter scalar name/e(name), followed by what you want to label this scalar.
-	
-    local 		locals       "`title' `columns' `cells' `coef' `groups' `footer' `scalar' " // Compiles all locals together. 
-	
+    esttab      using       "$table_dir/`label'", $stars $balance_format $balance_cells `locals'
+    eststo      clear
+
+* Regression Table Template ****************************************************
+* The settings are ready to use, and you can change any of them.
+
+    local       label       "reg_"                                              // (Manual) Name of the file.
+
+    local       title       "title("Line1" "Line2"\label{`label'})"             // (Manual) Title of the table.
+    local       columns     "mtitles("\textbf{Name1}" "\textbf{Name2}" ) "      // (Manual) Name of each column.
+    local       cells       "collabels("dependent_var")"                        // (Manual) Dependent variable.
+    local       coef        "coeflabels( _cons "Constant" )"                    // (Optional) New variable names.
+    * (Manual) Headings in the table.
+    local       groups      "refcat( var1 "\textbf{Group1}" var2 "\textbf{}", nolabel)"
+
+    local       SE          " "                                                 // (Optional) Type of standard errors.
+    local       footer      "r2 substitute(Standard "`SE' standard" {l} {c})"   // (Optional) R-squared and the note.
+
+    local       scalar      "scalars("e_name label")"                           // (Optional) Extra row at the bottom.
+
+    local       locals       "`title' `columns' `cells' `coef' `groups' `footer' `scalar' "
+
     eststo clear
-    eststo:     reg          dependent_var 	independent_var	control_var1	, $regression 	// example format of regression. 
-    estadd      local        FE    "NO"                                         // Manually adding a scalar 
+    * An example of a regression. Replace the names with your own variables.
+    eststo:     reg          dependent_var  independent_var control_var1    , $regression
+    estadd      local        FE    "NO"                                         // Fills in the extra row.
 
-    esttab      using        "$table_dir/`label'", $stars $reg_format $reg_decimal `locals' 
+    esttab      using        "$table_dir/`label'", $stars $reg_format $reg_decimal `locals'
     eststo clear
-	
-	
+
+
 * Twoway Graph Template  *******************************************************
 
     local       label        "graph_"
-    local       legend	     "legend(order() span size(small) )"                // (Manual) // Order (number) "name" (number) "name" ... 
-    local       titles       "title() xtitle() ytitle()"                        // (Manual) // Axis titles. Remove if n/a. 
-    local       xline        "xline(0.5, lcol(stone) lwidth(medthick))"         // (Manual) // Placement on x-axis, followed by color and thickness.
-//                                                                                               Remove all string except for "" if not used.			
-    local       locals       "`legend' `titles' `xline'"                        // (Optional) Add any new locals to the command 
-	
+    local       legend       "legend(order() span size(small) )"                // (Manual) Order and names.
+    local       titles       "title() xtitle() ytitle()"                        // (Manual) Graph and axis titles.
+    local       xline        "xline(0.5, lcol(stone) lwidth(medthick))"         // (Manual) Vertical line.
+    local       locals       "`legend' `titles' `xline'"                        // Puts the settings together.
+
     twoway      (scatter    (Y-Var1)    (X-Var)    if (Condition)  ,  mcolor(edkblue) msymbol(diamond_hollow) msize(2-pt) sort) ///
                 (line       (Y-Var2)    (X-Var)                    ,  lcol("187 0 0") lwidth(thick)) ///
                 (lfitci     (Y-Var1)    (X-Var)    if (Condition)  ,  lcol(edkblue) lwidth(medthick)) ///
-			    ,  $graph_twoway `locals'
-			
-    graph       export      "$figure_dir/`label'.png"    ,         $graph_export 
+                ,  $graph_twoway `locals'
 
-* Bar Graph Template  **********************************************************	
+    graph       export      "$figure_dir/`label'.png"    ,         $graph_export
+
+* Bar Graph Template  **********************************************************
 
     local       label       "graph_"
-    local       legend 	    "legend(order() span size(small) color(white))"     // (Manual) // Order (number) "name" (number) "name" ... 
-    local       titles 	    "title() xtitle() ytitle()"                         // (Manual) // Axis titles. Remove if n/a. 
-	
-    local       locals 	    " `legend'    `titles' "
-	
-    graph       bar        (Y-Var1)  (Y-Var2)  (Y-Var3)    ,     over("X-Var") /// 
-                bar(1, color("103 71 54"))  bar(2, color("235 188 78"))    bar(3,color("187 0 0")) /// 
+    local       legend      "legend(order() span size(small) color(white))"     // (Manual) Order and names.
+    local       titles      "title() xtitle() ytitle()"                         // (Manual) Graph and axis titles.
+
+    local       locals      " `legend'    `titles' "
+
+    graph       bar        (Y-Var1)  (Y-Var2)  (Y-Var3)    ,     over("X-Var") ///
+                bar(1, color("103 71 54"))  bar(2, color("235 188 78"))    bar(3,color("187 0 0")) ///
                 $graph_hist `locals'
-				
-    graph       export    "$figure_dir/`label'.png"   ,    $graph_export 
-	
-*/	
+
+    graph       export    "$figure_dir/`label'.png"   ,    $graph_export
+
+*/
 
 ********************************************************************************
 ****                                                                        ****
@@ -209,8 +211,8 @@ set scheme cblind1
 ****                                                                        ****
 ********************************************************************************
 
-	** Open your clean data by removing the "**" and replacing "X" with the file name:
-	**use "$work_dir/X.dta", clear			// (Required) // Made by 01_clean.do
+    ** Open your clean data by removing the "**" and replacing "X" with the file name:
+    **use "$work_dir/X.dta", clear                                                // (Required) Made by 01_clean.do
 
 ********************************************************************************
 ****                                                                        ****

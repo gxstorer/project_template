@@ -59,7 +59,16 @@ If you add another do-file, add a line for it at the bottom of `00_master.do`.
 
 ## How the analysis do-file works
 
-The top of `02_analysis.do` has settings that apply to every table, such as the number of decimals and the significance stars. Change them once and every table matches. Each table then has its own settings, such as the title and column names.
+The top of `02_analysis.do` has settings that apply to every table, such as the number of decimals and the significance stars. Change them once and every table matches. Each table then has its own settings, such as the title and column names. The do-file has a list of what each setting does, under **Local Macros**.
+
+Most lines are laid out in four columns, so you can look down the page to find what you need:
+
+| Command | What it works on | Details | Comment |
+|---|---|---|---|
+| `local` | `label` | `"table_summary"` | `// (Manual) Name of the file.` |
+| `global` | `reg_decimal` | `"b(2) se(2)"` | `// (Optional) How many decimals.` |
+
+This is only the style I use, so change it if you have your own. [How I lay out a do-file](https://github.com/gxstorer/research_tutorials/blob/main/02-clean-data/how-i-lay-out-a-do-file.md) explains the reasons for it.
 
 The comments on the right side tell you what needs your attention:
 
